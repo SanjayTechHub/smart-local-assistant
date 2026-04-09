@@ -1,0 +1,146 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 24px;
+    padding: 30px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+h1 {
+    color: #1a73e8;
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #5f6368;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.example-buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.example {
+    background: #e8f0fe;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    color: #1a73e8;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.example:hover {
+    background: #1a73e8;
+    color: white;
+}
+
+.search-area {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+#userInput {
+    flex: 1;
+    padding: 14px 18px;
+    font-size: 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    outline: none;
+}
+
+#userInput:focus {
+    border-color: #1a73e8;
+}
+
+#searchBtn {
+    background: #1a73e8;
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    font-size: 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+#searchBtn:hover {
+    background: #1557b0;
+}
+
+.decision-box {
+    background: #f0fdf4;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border-left: 4px solid #22c55e;
+    color: #166534;
+    font-size: 14px;
+}
+
+.map-container {
+    height: 400px;
+    width: 100%;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    background: #f0f2f5;
+}
+
+.results-container {
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+.result-card {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 10px;
+    transition: transform 0.2s;
+    cursor: pointer;
+}
+
+.result-card:hover {
+    transform: translateX(5px);
+    background: #e8f0fe;
+}
+
+.result-name {
+    font-weight: bold;
+    color: #202124;
+    font-size: 16px;
+}
+
+.result-address {
+    font-size: 13px;
+    color: #5f6368;
+    margin: 5px 0;
+}
+
+.result-info {
+    font-size: 12px;
+    display: flex;
+    gap: 15px;
+    margin-top: 5px;
+}

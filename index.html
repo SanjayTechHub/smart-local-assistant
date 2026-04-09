@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Nearby Assistant | OpenStreetMap</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <h1>🗺️ Smart Nearby Assistant</h1>
+        <p class="subtitle">Tell me what you want... (e.g., "cheap pizza", "quiet park", "fancy cafe")</p>
+
+        <div class="example-buttons">
+            <button class="example">cheap pizza</button>
+            <button class="example">quiet park</button>
+            <button class="example">fancy cafe</button>
+            <button class="example">free museum</button>
+        </div>
+
+        <div class="search-area">
+            <input type="text" id="userInput" placeholder="Type your request here...">
+            <button id="searchBtn">🔍 Find Places</button>
+        </div>
+
+        <div id="decisionBox" class="decision-box">
+            💡 Assistant will explain its decision here
+        </div>
+
+        <div id="map" class="map-container"></div>
+
+        <div id="results" class="results-container"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
