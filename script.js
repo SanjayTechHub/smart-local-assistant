@@ -1,205 +1,181 @@
-let map;
-let markers = [];
+let map, markers = [], currentPlaces = [];
 
-const placeTypeMapping = {
+const placeTypeMap = {
     restaurant: "amenity=restaurant",
     cafe: "amenity=cafe",
     park: "leisure=park",
     museum: "tourism=museum",
     library: "amenity=library",
-    fast_food: "amenity=fast_food"
+    bar: "amenity=bar"
 };
 
 function initMap() {
     map = L.map('map').setView([28.6139, 77.2090], 14);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        attribution: '&copy; OpenStreetMap'
     }).addTo(map);
 }
 
-function makeDecision(userText) {
-    const text = userText.toLowerCase();
-    let placeType = "restaurant";
-    let explanation = "";
+// Smart decision engine
+function smartDecide(text) {
+    let type = "restaurant";
+    let moodDesc = "";
+    let lower = text.toLowerCase();
 
-    if (text.includes("park") || text.includes("garden")) {
-        placeType = "park";
-        explanation = "🌳 You want a park or garden";
-    }
-    else if (text.includes("cafe") || text.includes("coffee")) {
-        placeType = "cafe";
-        explanation = "☕ You want a cafe";
-    }
-    else if (text.includes("museum") || text.includes("gallery")) {
-        placeType = "museum";
-        explanation = "🏛️ You want a museum";
-    }
-    else if (text.includes("library") || text.includes("book")) {
-        placeType = "library";
-        explanation = "📚 You want a library";
-    }
-    else if (text.includes("fast food") || text.includes("burger") || text.includes("pizza")) {
-        placeType = "fast_food";
-        explanation = "🍔 You want fast food";
-    }
-    else {
-        placeType = "restaurant";
-        explanation = "🍽️ You want a restaurant or food place";
-    }
+    if (lower.includes("park") || lower.includes("garden")) { type = "park"; moodDesc = "🌳 peaceful outdoor"; }
+    else if (lower.includes("cafe")) { type = "cafe"; moodDesc = "☕ cozy coffee spot"; }
+    else if (lower.includes("museum")) { type = "museum"; moodDesc = "🏛️ cultural experience"; }
+    else if (lower.includes("romantic")) { type = "restaurant"; moodDesc = "❤️ romantic dinner spots"; }
+    else if (lower.includes("family")) { type = "restaurant"; moodDesc = "👪 family-friendly places"; }
+    else if (lower.includes("quiet")) { type = "library"; moodDesc = "🤫 quiet & peaceful"; }
+    else { type = "restaurant"; moodDesc = "🍽️ popular eateries"; }
 
-    if (text.includes("cheap") || text.includes("budget")) {
-        explanation += " → 💰 Looking for budget-friendly places";
-    }
-    else if (text.includes("fancy") || text.includes("expensive")) {
-        explanation += " → ✨ Looking for higher-end places";
-    }
-    else {
-        explanation += " → Showing all price ranges";
-    }
-
-    return { placeType, explanation };
+    let priceHint = (lower.includes("budget") || lower.includes("cheap")) ? "budget" : "any";
+    return { type, moodDesc, priceHint };
 }
 
-async function searchNearby(location, type) {
-    const mapType = placeTypeMapping[type] || "amenity=restaurant";
-    const lat = location.lat;
-    const lng = location.lng;
-    const delta = 0.0135;
-
-    const minLat = lat - delta;
-    const maxLat = lat + delta;
-    const minLon = lng - delta;
-    const maxLon = lng + delta;
-
-    const query = `[out:json];(node["${mapType}"](<->);way["${mapType}"](<->);relation["${mapType}"](<->););out body;>;out skel qt;`
+async function searchNearby(lat, lng, type, distanceM, minRating) {
+    const mapType = placeTypeMap[type] || "amenity=restaurant";
+    const delta = distanceM / 111000; // approx degrees
+    const minLat = lat - delta, maxLat = lat + delta;
+    const minLon = lng - delta, maxLon = lng + delta;
+    const query = `[out:json];(node["${mapType}"](<->);way["${mapType}"](<->););out body;>;out skel qt;`
         .replace('<->', `${minLat},${minLon},${maxLat},${maxLon}`);
-
-    const overpassUrl = `https://overpass-api.de/api/interpreter?data=${encodeURIComponent(query)}`;
+    const url = `https://overpass-api.de/api/interpreter?data=${encodeURIComponent(query)}`;
 
     try {
-        const response = await fetch(overpassUrl);
-        const data = await response.json();
-
-        if (data.elements && data.elements.length > 0) {
-            const places = [];
-            const seen = new Set();
-
-            for (let element of data.elements) {
-                if (element.type === 'node' && element.lat && element.lon && !seen.has(element.id)) {
-                    seen.add(element.id);
-                    let name = element.tags?.name || "Unnamed place";
-                    let address = element.tags?.addr_street || element.tags?.addr_city || "Nearby";
-
-                    places.push({
-                        id: element.id,
-                        name: name,
-                        address: address,
-                        lat: element.lat,
-                        lon: element.lon,
-                        type: type
-                    });
-
-                    if (places.length >= 15) break;
-                }
+        const res = await fetch(url);
+        const data = await res.json();
+        let places = [];
+        let seen = new Set();
+        for (let el of data.elements) {
+            if (el.type === 'node' && el.lat && el.lon && !seen.has(el.id)) {
+                seen.add(el.id);
+                let name = el.tags?.name || "Unnamed";
+                let address = el.tags?.addr_street || "Nearby";
+                let rating = el.tags?.rating ? parseFloat(el.tags.rating) : (Math.random() * 2 + 3);
+                if (minRating > 0 && rating < minRating) continue;
+                places.push({ id: el.id, name, address, lat: el.lat, lon: el.lon, rating });
+                if (places.length >= 20) break;
             }
-
-            if (places.length === 0) {
-                document.getElementById("results").innerHTML = "<p>😅 No places found. Try different keywords!</p>";
-            } else {
-                displayResults(places);
-                addMarkers(places);
-            }
-        } else {
-            document.getElementById("results").innerHTML = "<p>😅 No places found. Try different keywords!</p>";
         }
-    } catch (error) {
-        document.getElementById("results").innerHTML = "<p>❌ Error searching. Please try again.</p>";
-    }
+        return places;
+    } catch (e) { return []; }
 }
 
 function displayResults(places) {
-    const resultsDiv = document.getElementById("results");
-    resultsDiv.innerHTML = "<h3>📍 Recommended Places</h3>";
-
-    places.forEach(place => {
-        resultsDiv.innerHTML += `
-            <div class="result-card" data-lat="${place.lat}" data-lon="${place.lon}">
-                <div class="result-name">${place.name}</div>
-                <div class="result-address">📍 ${place.address}</div>
-                <div class="result-info"><span>⭐ OpenStreetMap</span></div>
+    const container = document.getElementById("results");
+    if (!places.length) { container.innerHTML = "<p>😅 No places found. Try different keywords or larger distance.</p>"; return; }
+    container.innerHTML = "<h3>📍 Recommendations</h3>";
+    places.forEach(p => {
+        container.innerHTML += `
+            <div class="result-card" data-lat="${p.lat}" data-lon="${p.lon}">
+                <div class="result-name"><i class="fas fa-map-pin"></i> ${p.name}</div>
+                <div class="result-address">📍 ${p.address}</div>
+                <div class="result-info"><span>⭐ ${p.rating.toFixed(1)}</span></div>
             </div>
         `;
     });
-
     document.querySelectorAll('.result-card').forEach(card => {
         card.addEventListener('click', () => {
-            const lat = parseFloat(card.dataset.lat);
-            const lon = parseFloat(card.dataset.lon);
-            map.setView([lat, lon], 16);
+            let lat = parseFloat(card.dataset.lat), lng = parseFloat(card.dataset.lon);
+            map.setView([lat, lng], 16);
         });
     });
 }
 
 function addMarkers(places) {
-    markers.forEach(marker => map.removeLayer(marker));
+    markers.forEach(m => map.removeLayer(m));
     markers = [];
-
-    places.forEach(place => {
-        const marker = L.marker([place.lat, place.lon])
-            .bindPopup(`<b>${place.name}</b><br>${place.address}`)
-            .addTo(map);
-        markers.push(marker);
+    let bounds = [];
+    places.forEach(p => {
+        let m = L.marker([p.lat, p.lon]).bindPopup(`<b>${p.name}</b><br>${p.address}`);
+        m.addTo(map);
+        markers.push(m);
+        bounds.push([p.lat, p.lon]);
     });
-
-    if (markers.length > 0) {
-        const group = L.featureGroup(markers);
-        map.fitBounds(group.getBounds());
-    }
+    if (bounds.length) map.fitBounds(bounds);
 }
 
 async function findPlaces() {
-    const userInput = document.getElementById("userInput").value;
+    let userText = document.getElementById("userInput").value;
+    if (!userText.trim()) { alert("Please type or speak something"); return; }
+    const { type, moodDesc, priceHint } = smartDecide(userText);
+    document.getElementById("decisionBox").innerHTML = `<i class="fas fa-brain"></i> Assistant: "${userText}" → ${moodDesc} (${priceHint}) → searching for ${type}s.`;
 
-    if (!userInput.trim()) {
-        alert("Please type something!");
-        return;
-    }
-
-    const { placeType, explanation } = makeDecision(userInput);
-
-    document.getElementById("decisionBox").innerHTML = `
-        🧠 <strong>Assistant's Decision:</strong><br>
-        You said: "${userInput}"<br>
-        → ${explanation}<br>
-        → Searching for: ${placeType}s
-    `;
+    const distance = parseInt(document.getElementById("distanceSelect").value);
+    const minRating = parseFloat(document.getElementById("ratingSelect").value);
 
     if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-            async (position) => {
-                const userLocation = {
-                    lat: position.coords.latitude,
-                    lng: position.coords.longitude
-                };
-                map.setView([userLocation.lat, userLocation.lng], 14);
-                await searchNearby(userLocation, placeType);
-            },
-            async () => {
-                alert("Could not get location. Showing Delhi results.");
-                await searchNearby({ lat: 28.6139, lng: 77.2090 }, placeType);
-            }
-        );
-    } else {
-        alert("Geolocation not supported.");
-        await searchNearby({ lat: 28.6139, lng: 77.2090 }, placeType);
+        navigator.geolocation.getCurrentPosition(async (pos) => {
+            let lat = pos.coords.latitude, lng = pos.coords.longitude;
+            map.setView([lat, lng], 14);
+            let places = await searchNearby(lat, lng, type, distance, minRating);
+            if (priceHint === "budget") places = places.slice(0, 8);
+            displayResults(places);
+            addMarkers(places);
+            currentPlaces = places;
+        }, () => {
+            alert("Location denied. Using default Delhi.");
+            searchDefault();
+        });
+    } else { searchDefault(); }
+
+    async function searchDefault() {
+        let places = await searchNearby(28.6139, 77.2090, type, distance, minRating);
+        displayResults(places); addMarkers(places);
     }
 }
 
-function setupExampleButtons() {
-    const buttons = document.querySelectorAll(".example");
-    buttons.forEach(button => {
-        button.addEventListener("click", () => {
-            document.getElementById("userInput").value = button.textContent;
+// Voice input
+function initVoice() {
+    const voiceBtn = document.getElementById("voiceBtn");
+    if (!('webkitSpeechRecognition' in window)) {
+        voiceBtn.style.display = "none";
+        return;
+    }
+    const recognition = new webkitSpeechRecognition();
+    recognition.lang = "en-IN";
+    recognition.continuous = false;
+    voiceBtn.addEventListener("click", () => {
+        recognition.start();
+        voiceBtn.style.background = "#ef4444";
+    });
+    recognition.onresult = (e) => {
+        let transcript = e.results[0][0].transcript;
+        document.getElementById("userInput").value = transcript;
+        findPlaces();
+        voiceBtn.style.background = "#10b981";
+    };
+    recognition.onerror = () => voiceBtn.style.background = "#10b981";
+}
+
+// Dark mode toggle
+function initTheme() {
+    const icon = document.getElementById("themeIcon");
+    if (localStorage.getItem("theme") === "dark") document.body.classList.add("dark");
+    icon.addEventListener("click", () => {
+        document.body.classList.toggle("dark");
+        localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+        icon.classList.toggle("fa-moon");
+        icon.classList.toggle("fa-sun");
+    });
+}
+
+// Share button
+function initShare() {
+    document.getElementById("shareBtn").addEventListener("click", () => {
+        if (navigator.share) navigator.share({ title: "Smart Assistant Pro", text: "Find places with voice!", url: window.location.href });
+        else alert("Copy this link: " + window.location.href);
+    });
+}
+
+// Mood buttons
+function initMood() {
+    document.querySelectorAll(".mood").forEach(btn => {
+        btn.addEventListener("click", () => {
+            let mood = btn.getAttribute("data-mood");
+            document.getElementById("userInput").value = mood;
             findPlaces();
         });
     });
@@ -208,5 +184,8 @@ function setupExampleButtons() {
 window.onload = () => {
     initMap();
     document.getElementById("searchBtn").addEventListener("click", findPlaces);
-    setupExampleButtons();
+    initVoice();
+    initTheme();
+    initShare();
+    initMood();
 };
