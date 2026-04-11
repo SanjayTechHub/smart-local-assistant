@@ -190,6 +190,35 @@ h1 {
     font-size: 0.75rem;
 }
 
+.route-section {
+    margin: 20px 0;
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.03);
+    border-radius: 20px;
+}
+
+.route-result {
+    margin-top: 15px;
+    padding: 10px;
+    background: #f8f9fa;
+    border-radius: 12px;
+    font-size: 14px;
+}
+
+.route-comparison {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.route-card {
+    flex: 1;
+    background: white;
+    padding: 12px;
+    border-radius: 12px;
+    border-left: 4px solid #1a73e8;
+}
+
 .share-section {
     margin-top: 20px;
     text-align: center;
