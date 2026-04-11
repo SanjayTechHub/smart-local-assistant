@@ -4,68 +4,74 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Smart Assistant Pro | AI Route Comparator</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://*.tile.openstreetmap.org; connect-src 'self' https://overpass-api.de https://nominatim.openstreetmap.org https://router.project-osrm.org;">
+    <title>GoSmart | Smart Assistant</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 
 <body>
-    <div class="theme-toggle">
-        <i class="fas fa-moon" id="themeIcon"></i>
+    <a href="#main" class="skip-link">Skip to main content</a>
+    <div class="theme-toggle" aria-label="Dark mode toggle">
+        <i class="fas fa-moon" id="themeIcon" aria-hidden="true"></i>
     </div>
-    <div class="container">
-        <h1><i class="fas fa-robot"></i> GoSmart</h1>
-        <p class="subtitle">Speak or type – find places, compare routes, emergency help</p>
+    <div class="container" id="main" tabindex="-1">
+        <h1><i class="fas fa-bolt" aria-hidden="true"></i> GoSmart</h1>
+        <p class="subtitle">Your smart AI assistant – find places, compare routes, emergency help</p>
 
         <div class="search-area">
-            <input type="text" id="userInput"
-                placeholder="e.g., romantic cafe, cheap pizza, quiet park, or type HELP for emergency">
-            <button id="voiceBtn" class="voice-btn"><i class="fas fa-microphone"></i></button>
-            <button id="searchBtn"><i class="fas fa-search"></i> Find</button>
+            <input type="text" id="userInput" placeholder="e.g., romantic cafe, cheap pizza, or HELP for emergency"
+                aria-label="Search query">
+            <button id="voiceBtn" class="voice-btn" aria-label="Voice search"><i class="fas fa-microphone"
+                    aria-hidden="true"></i></button>
+            <button id="searchBtn" aria-label="Search"><i class="fas fa-search" aria-hidden="true"></i> Find</button>
         </div>
 
         <div class="mood-buttons">
-            <button class="mood" data-mood="romantic">❤️ Romantic</button>
-            <button class="mood" data-mood="family">👨‍👩‍👧 Family</button>
-            <button class="mood" data-mood="quiet">🤫 Quiet</button>
-            <button class="mood" data-mood="budget">💰 Budget</button>
-            <button class="mood" data-mood="emergency">🚨 Emergency (Hospital)</button>
+            <button class="mood" data-mood="romantic" aria-label="Romantic places">❤️ Romantic</button>
+            <button class="mood" data-mood="family" aria-label="Family friendly">👨‍👩‍👧 Family</button>
+            <button class="mood" data-mood="quiet" aria-label="Quiet places">🤫 Quiet</button>
+            <button class="mood" data-mood="budget" aria-label="Budget friendly">💰 Budget</button>
+            <button class="mood" data-mood="emergency" aria-label="Emergency">🚨 Emergency</button>
         </div>
 
         <div class="filters">
-            <label>📏 Distance:</label>
-            <select id="distanceSelect">
+            <label for="distanceSelect">📏 Distance:</label>
+            <select id="distanceSelect" aria-label="Distance filter">
                 <option value="500">500m</option>
                 <option value="1000" selected>1km</option>
                 <option value="2000">2km</option>
             </select>
-            <label>⭐ Rating:</label>
-            <select id="ratingSelect">
+            <label for="ratingSelect">⭐ Rating:</label>
+            <select id="ratingSelect" aria-label="Rating filter">
                 <option value="0">Any</option>
                 <option value="4">4+ stars</option>
                 <option value="4.5">4.5+ stars</option>
             </select>
         </div>
 
-        <div id="decisionBox" class="decision-box">
-            <i class="fas fa-lightbulb"></i> Assistant will explain its decision here
+        <div id="decisionBox" class="decision-box" aria-live="polite">
+            <i class="fas fa-lightbulb" aria-hidden="true"></i> Assistant will explain its decision here
         </div>
 
-        <div id="map" class="map-container"></div>
-
-        <div id="results" class="results-container"></div>
+        <div id="map" class="map-container" aria-label="Map showing places or routes"></div>
+        <div id="results" class="results-container" aria-live="polite"></div>
 
         <div class="route-section">
-            <h3><i class="fas fa-route"></i> AI Route Comparator</h3>
-            <input type="text" id="routeInput" placeholder="e.g., compare routes from Connaught Place to India Gate">
-            <button id="compareBtn"><i class="fas fa-code-branch"></i> Compare Routes</button>
-            <div id="routeResult" class="route-result"></div>
+            <h3><i class="fas fa-route" aria-hidden="true"></i> AI Route Comparator</h3>
+            <input type="text" id="routeInput" placeholder="e.g., compare routes from Connaught Place to India Gate"
+                aria-label="Route query">
+            <button id="compareBtn" aria-label="Compare routes"><i class="fas fa-code-branch" aria-hidden="true"></i>
+                Compare Routes</button>
+            <div id="routeResult" class="route-result" aria-live="polite"></div>
         </div>
 
         <div class="share-section">
-            <button id="shareBtn"><i class="fas fa-share-alt"></i> Share this assistant</button>
+            <button id="shareBtn" aria-label="Share this assistant"><i class="fas fa-share-alt" aria-hidden="true"></i>
+                Share</button>
         </div>
     </div>
     <script src="script.js"></script>

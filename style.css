@@ -2,7 +2,7 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    transition: all 0.3s ease;
+    transition: all 0.2s ease;
 }
 
 :root {
@@ -25,6 +25,21 @@ body {
     min-height: 100vh;
     padding: 20px;
     color: var(--text-color);
+}
+
+.skip-link {
+    position: absolute;
+    left: -1000px;
+    top: 5px;
+    z-index: 1000;
+    background: #1a73e8;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 8px;
+}
+
+.skip-link:focus {
+    left: 10px;
 }
 
 .container {
@@ -165,7 +180,10 @@ h1 {
     transition: transform 0.2s;
 }
 
+.result-card:focus,
 .result-card:hover {
+    outline: 3px solid #1a73e8;
+    outline-offset: 2px;
     transform: translateY(-3px);
     background: rgba(26, 115, 232, 0.1);
 }
@@ -231,6 +249,13 @@ h1 {
     padding: 10px 20px;
     border-radius: 40px;
     cursor: pointer;
+}
+
+button:focus,
+input:focus,
+select:focus {
+    outline: 3px solid #1a73e8;
+    outline-offset: 2px;
 }
 
 @media (max-width: 640px) {
