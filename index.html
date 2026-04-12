@@ -5,88 +5,72 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://*.tile.openstreetmap.org; connect-src 'self' https://overpass-api.de https://nominatim.openstreetmap.org https://router.project-osrm.org;">
-    <title>GoSmart – Smart Assistant</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        content="default-src 'self'; script-src 'self' 'unsafe-inline' https://maps.googleapis.com https://unpkg.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.googleapis.com https://*.gstatic.com; connect-src 'self' https://maps.googleapis.com;">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="X-Frame-Options" content="DENY">
+    <title>GoSmart Assistant</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDiIlzTYI0E2yA0aoKonzsPui_ee96nckc&libraries=places,directions,geometry"></script>
 </head>
 
 <body>
-    <!-- Login Modal (appears first) -->
     <div id="loginModal" class="modal">
-        <div class="modal-content">
-            <h2><i class="fas fa-user-circle"></i> Login to GoSmart</h2>
-            <p>Demo credentials: any username & password</p>
+        <div class="modal-content glass">
+            <h2><i class="fas fa-robot"></i> GoSmart Assistant</h2>
+            <p>Demo login – any username & password</p>
             <input type="text" id="loginUsername" placeholder="Username" autocomplete="off">
             <input type="password" id="loginPassword" placeholder="Password">
-            <button id="loginBtn">Login</button>
-            <button id="guestBtn">Continue as Guest</button>
+            <button id="loginBtn" class="primary">Login</button>
+            <button id="guestBtn" class="secondary">Continue as Guest</button>
         </div>
     </div>
 
-    <!-- Main App (hidden until login) -->
     <div id="app" style="display: none;">
-        <a href="#main" class="skip-link">Skip to main content</a>
-        <div class="theme-toggle" aria-label="Dark mode toggle">
-            <i class="fas fa-moon" id="themeIcon" aria-hidden="true"></i>
-        </div>
-        <div class="container" id="main" tabindex="-1">
-            <h1><i class="fas fa-bolt" aria-hidden="true"></i> GoSmart</h1>
-            <p class="subtitle">Your smart AI assistant – find places, compare routes, emergency help</p>
+        <div class="theme-toggle" aria-label="Dark mode"><i class="fas fa-moon" id="themeIcon"></i></div>
+        <div class="container glass">
+            <h1><i class="fas fa-bolt"></i> GoSmart Assistant</h1>
+            <p class="subtitle">Find places · Compare routes · Voice commands · Live status</p>
 
-            <div class="search-area">
-                <input type="text" id="userInput" placeholder="e.g., romantic cafe, cheap pizza, or HELP for emergency"
-                    aria-label="Search query">
-                <button id="voiceBtn" class="voice-btn" aria-label="Voice search"><i class="fas fa-microphone"
-                        aria-hidden="true"></i></button>
-                <button id="searchBtn" aria-label="Search"><i class="fas fa-search" aria-hidden="true"></i>
-                    Find</button>
+            <!-- LIVE STATUS PANEL (crowd / wait warnings) -->
+            <div class="status-panel">
+                <div class="status-item"><i class="fas fa-tshirt"></i> Exit: <span id="exitTime">-- min</span> <span
+                        id="exitCrowd" class="crowd-badge">🟢 Low</span></div>
+                <div class="status-item"><i class="fas fa-restroom"></i> Restroom: <span id="restroomTime">-- min</span>
+                    <span id="restroomCrowd" class="crowd-badge">🟢 Low</span></div>
+                <div class="status-item"><i class="fas fa-utensils"></i> Food: <span id="foodTime">-- min</span> <span
+                        id="foodCrowd" class="crowd-badge">🟢 Low</span></div>
+                <div class="status-item"><i class="fas fa-clock"></i> Last updated: <span id="lastUpdate">Just
+                        now</span></div>
             </div>
 
-            <div class="mood-buttons">
-                <button class="mood" data-mood="romantic" aria-label="Romantic places">❤️ Romantic</button>
-                <button class="mood" data-mood="family" aria-label="Family friendly">👨‍👩‍👧 Family</button>
-                <button class="mood" data-mood="quiet" aria-label="Quiet places">🤫 Quiet</button>
-                <button class="mood" data-mood="budget" aria-label="Budget friendly">💰 Budget</button>
-                <button class="mood" data-mood="emergency" aria-label="Emergency">🚨 Emergency</button>
+            <div class="action-bar">
+                <button id="voiceBtn" class="voice-btn"><i class="fas fa-microphone"></i> Voice</button>
+                <button id="findNearbyBtn"><i class="fas fa-search-location"></i> Find Nearby</button>
+                <button id="compareRoutesBtn"><i class="fas fa-code-branch"></i> Compare Routes</button>
+                <button id="emergencyBtn"><i class="fas fa-ambulance"></i> Emergency</button>
             </div>
 
-            <div class="filters">
-                <label for="distanceSelect">📏 Distance:</label>
-                <select id="distanceSelect" aria-label="Distance filter">
-                    <option value="500">500m</option>
-                    <option value="1000" selected>1km</option>
-                    <option value="2000">2km</option>
-                </select>
-                <label for="ratingSelect">⭐ Rating:</label>
-                <select id="ratingSelect" aria-label="Rating filter">
-                    <option value="0">Any</option>
-                    <option value="4">4+ stars</option>
-                    <option value="4.5">4.5+ stars</option>
-                </select>
+            <div class="search-section">
+                <input type="text" id="placeInput" placeholder="e.g., cafe, hospital, park, restaurant">
+                <button id="searchBtn">Search</button>
             </div>
-
-            <div id="decisionBox" class="decision-box" aria-live="polite">
-                <i class="fas fa-lightbulb" aria-hidden="true"></i> Assistant will explain its decision here
-            </div>
-
-            <div id="map" class="map-container" aria-label="Map showing places or routes"></div>
-            <div id="results" class="results-container" aria-live="polite"></div>
 
             <div class="route-section">
-                <h3><i class="fas fa-route" aria-hidden="true"></i> AI Route Comparator</h3>
-                <input type="text" id="routeInput" placeholder="e.g., compare routes from Connaught Place to India Gate"
-                    aria-label="Route query">
-                <button id="compareBtn" aria-label="Compare routes"><i class="fas fa-code-branch"
-                        aria-hidden="true"></i> Compare Routes</button>
-                <div id="routeResult" class="route-result" aria-live="polite"></div>
+                <input type="text" id="routeInput" placeholder="e.g., from Connaught Place to India Gate">
+                <button id="routeBtn">Get Route</button>
             </div>
 
-            <div class="share-section">
-                <button id="shareBtn" aria-label="Share this assistant"><i class="fas fa-share-alt"
-                        aria-hidden="true"></i> Share</button>
+            <div id="map" class="map-container"></div>
+            <div id="voiceResult" class="voice-feedback"></div>
+            <div id="results" class="results-container"></div>
+            <div id="notification" class="notification"></div>
+
+            <div class="legend">
+                <span><i class="fas fa-map-marker-alt"></i> Places</span>
+                <span><i class="fas fa-route"></i> Routes</span>
+                <span><i class="fas fa-wheelchair"></i> Accessible</span>
             </div>
         </div>
     </div>

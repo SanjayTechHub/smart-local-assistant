@@ -1,19 +1,17 @@
 (function runTests() {
-    console.log("🧪 Running GoSmart Manual Tests...");
+    console.log("🧪 GoSmart Assistant Tests");
     let passed = 0, total = 0;
-    const assert = (condition, name) => {
+    const assert = (cond, name) => {
         total++;
-        if (condition) { passed++; console.log(`✅ ${name}`); }
+        if (cond) { passed++; console.log(`✅ ${name}`); }
         else console.log(`❌ ${name}`);
     };
-    assert(typeof smartDecide === "function", "smartDecide exists");
-    assert(typeof findPlaces === "function", "findPlaces exists");
-    assert(typeof handleRouteQuery === "function", "handleRouteQuery exists");
-    const emergency = smartDecide("help hospital");
-    assert(emergency.isEmergency === true, "Emergency mode triggered");
-    const normal = smartDecide("cafe");
-    assert(normal.type === "cafe", "Normal place detection works");
+    assert(typeof initMap === "function", "initMap exists");
+    assert(typeof searchNearby === "function", "searchNearby exists");
+    assert(typeof handleRouteQuery === "function", "route query exists");
     assert(document.getElementById("map") !== null, "Map container exists");
-    assert(document.querySelector(".voice-btn") !== null, "Voice button exists");
+    assert(document.getElementById("voiceBtn") !== null, "Voice button exists");
+    assert(document.getElementById("loginModal") !== null, "Login modal exists");
+    assert(document.getElementById("exitTime") !== null, "Status panel exists");
     console.log(`🎯 Result: ${passed}/${total} tests passed.`);
 })();
