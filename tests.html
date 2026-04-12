@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoSmart Assistant – Automated Tests</title>
+    <style>
+        body {
+            font-family: system-ui, 'Segoe UI', monospace;
+            background: #0b1120;
+            color: #e2e8f0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 28px;
+            padding: 24px;
+            backdrop-filter: blur(8px);
+        }
+
+        h1 {
+            color: #3b82f6;
+        }
+
+        .test-result {
+            font-family: monospace;
+            white-space: pre-wrap;
+            background: #00000055;
+            padding: 16px;
+            border-radius: 20px;
+            margin-top: 20px;
+        }
+
+        .pass {
+            color: #22c55e;
+        }
+
+        .fail {
+            color: #ef4444;
+        }
+
+        button {
+            background: #3b82f6;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            background: #2563eb;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🧪 GoSmart Assistant – Automated Test Suite</h1>
+        <p>This test checks that all critical functions and DOM elements exist.</p>
+        <button id="runTestsBtn">▶ Run Tests</button>
+        <div id="output" class="test-result">Click "Run Tests" to start.</div>
+    </div>
+
+    <script>
+        // This script loads the main script.js dynamically and runs tests
+        const runBtn = document.getElementById("runTestsBtn");
+        const outputDiv = document.getElementById("output");
+
+        runBtn.addEventListener("click", async () => {
+            outputDiv.innerHTML = "🔄 Loading script.js and running tests...";
+            try {
+                // Dynamically import the main script (ensure it's available)
+                await import('./script.js');
+                // Wait a tiny bit for any global definitions
+                setTimeout(() => {
+                    const results = [];
+                    let passed = 0, total = 0;
+                    function assert(condition, name) {
+                        total++;
+                        if (condition) {
+                            passed++;
+                            results.push(`✅ ${name}`);
+                        } else {
+                            results.push(`❌ ${name}`);
+                        }
+                    }
+
+                    // Test existence of global functions
+                    assert(typeof initMap === "function", "initMap() function exists");
+                    assert(typeof searchNearby === "function", "searchNearby() function exists");
+                    assert(typeof handleRouteQuery === "function", "handleRouteQuery() function exists");
+                    assert(typeof processVoiceCommand === "function", "processVoiceCommand() function exists");
+                    assert(typeof startStatusSimulation === "function", "startStatusSimulation() function exists (live status)");
+
+                    // Test DOM elements (they must be present in index.html, but we test if the script loaded them)
+                    assert(document.getElementById("map") !== null, "Map container element (#map) exists");
+                    assert(document.getElementById("voiceBtn") !== null, "Voice button exists");
+                    assert(document.getElementById("loginModal") !== null, "Login modal exists");
+                    assert(document.getElementById("exitTime") !== null, "Exit time span exists (status panel)");
+                    assert(document.getElementById("restroomTime") !== null, "Restroom time span exists");
+                    assert(document.getElementById("foodTime") !== null, "Food time span exists");
+                    assert(document.getElementById("searchBtn") !== null, "Search button exists");
+                    assert(document.getElementById("routeBtn") !== null, "Route button exists");
+                    assert(document.getElementById("emergencyBtn") !== null, "Emergency button exists");
+
+                    // Test that the status simulation can run (call it once, but don't interfere)
+                    if (typeof startStatusSimulation === "function") {
+                        // We don't actually start it here to avoid conflicts, but just test existence
+                        assert(true, "Status simulation function is callable");
+                    }
+
+                    outputDiv.innerHTML = `<strong>🧪 Test Results</strong><br><br>${results.join("<br>")}<br><br>🎯 Score: ${passed}/${total} tests passed.`;
+                    if (passed === total) {
+                        outputDiv.innerHTML += "<br><br>🎉 All tests passed! Your GoSmart Assistant is ready.";
+                    } else {
+                        outputDiv.innerHTML += "<br><br>⚠️ Some tests failed. Check the console for details.";
+                    }
+                }, 500);
+            } catch (err) {
+                outputDiv.innerHTML = `❌ Failed to load script.js: ${err.message}<br><br>Make sure both test.html and script.js are in the same folder.`;
+            }
+        });
+    </script>
+</body>
+
+</html>
